@@ -100,10 +100,10 @@ Today folder and archive sources leave out `.git`, `.venv`, `node_modules`,
 Today `.env` is not on Lola's exclusion list for any source kind, and a cached
 `.env` inside a skill directory is installed with the skill.
 
-A folder source will never copy `.env`, `venv`, `.tox`, `.mypy_cache`,
-`.pytest_cache`, `.ruff_cache`, `.svn`, `.hg`, `.test-output` or `.coverage`,
-even when git tracks them (decided; not yet in lola-go). That change covers
-folder sources only.
+No folder, git or archive source will copy `.env`, `venv`, `.tox`,
+`.mypy_cache`, `.pytest_cache`, `.ruff_cache`, `.svn`, `.hg`, `.test-output` or
+`.coverage`, even when git tracks them, so a root `.env` will reach neither the
+cache nor an install (decided; not yet in lola-go).
 
 ### Adapters belong to the module loader, not to targets
 
