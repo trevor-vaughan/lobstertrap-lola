@@ -140,7 +140,8 @@ bullets here are not the full list of changes.
   must be executable files with a `#!` line.
 - **Sources.** `--ref` refuses an abbreviated commit SHA, a folder source is
   not searched at depth, uppercase module names are refused, and a lola YAML
-  catalog's `http://`, `git://` and local entries are skipped.
+  catalog's `http://`, `git://` and local entries are skipped. An explicit
+  opt-in will allow the `http://` ones (decided; not yet in lola-go).
 
 ### Out of scope
 
@@ -166,7 +167,7 @@ implementation. Taking one up later needs its own decision.
 
 - Users download one binary. Only git sources require another program, `git`.
 - `lola migrate` moves Python users over, and replaced files can be restored
-  from the trash.
+  from the trash, except as the assistant file ownership ADR notes for links.
 
 ### Negative Consequences
 
@@ -196,7 +197,7 @@ implementation. Taking one up later needs its own decision.
   unless user scope or another directory is chosen, with `--user`,
   `--scope user` or `-C`, or when lola asks on a terminal.
 - Without a working `git`, a folder source inside a git work tree is copied
-  with its ignored files, `.env` included.
+  with its ignored files, today `.env` included.
 
 ## Alternatives Considered
 
@@ -322,37 +323,53 @@ opt-in (decided; not yet in lola-go).
   (issue #226). lola keeps writing through links instead, whoever created them,
   a link committed to a repository included, even to a place outside the
   project.
-- lola will never treat as its own a file it did not write, when that file
-  resolves outside the project, or at user scope outside the directory the
-  assistant's user files live under, usually the home directory (decided; not
-  yet in lola-go).
-- `uninstall` will never delete such a file (decided; not yet in lola-go).
+- A file lola did not write will be a conflict, even when it is identical to
+  what lola would write, if it resolves outside the project, or at user scope
+  outside the directory the assistant's user files live under, usually the home
+  directory (decided; not yet in lola-go).
+- `uninstall` will never delete such a file, or any other that it reached
+  through a link and lola did not write (decided; not yet in lola-go).
 - Default output will show where a symlink redirects a destination (decided;
   not yet in lola-go).
 
 These guards will not restore the protection from issue #226: writing through a
 link can still change a file outside the project, for example with `--force`.
+Through a link that stays inside the project, or at user scope inside that
+directory, `--force` will put the content it overwrites or deletes in the trash,
+and the output will not say so when it has not (decided; not yet in lola-go).
 
 ### Carried over by changes to lola-go
 
 All of these are decided; none is in lola-go yet.
 
-- A folder source will never copy `.env`, virtual environments, tool caches or
-  the rest of the Python exclusion list.
+- No folder, git or archive source will copy `.env`, virtual environments, tool
+  caches or the rest of the Python exclusion list, so a root `.env` will reach
+  neither the cache nor an install.
 - An agent's `tools` list written for another assistant will be converted to
-  the form Claude Code reads; if it cannot be, lola will skip the agent there.
-  Today `--force` renders an agent whose tool list the target cannot enforce,
-  without the restriction.
+  the form Claude Code reads. An allowed-tool entry that cannot be translated
+  will be removed, with a warning naming it. If a deny entry
+  (`disallowedTools`, or a `false` in a map-form `tools`) cannot be translated,
+  lola will skip the agent there with a finding, and `--force` will install it
+  with that entry dropped. Today `--force` renders an agent whose tool list the
+  target cannot enforce, without the restriction.
 - lola will show a `--pre-install` or `--post-install` script and ask before
   running it, and ask again when its content changes. Its path will stay
   relative to the directory lola runs in, as it is today.
-- Plain `http://` git sources will be accepted only with an explicit opt-in.
-- The same opt-in will cover catalog files fetched over plain `http://`.
-- The same opt-in will cover `git+http://` catalog URLs.
+- Plain `http://` sources that the user types will be accepted only with an
+  explicit opt-in. Each use will print a warning, which a config key can turn
+  off. The opt-in will also cover remote profiles and their entries.
+- The same opt-in will cover plain `http://` catalog URLs given to `market add`.
+- The same opt-in will cover `git+http://` URLs.
+- The same opt-in will cover sources that catalog entries name. `git://` and
+  local ones stay skipped.
+- `git+https://` and `git+ssh://` URLs will be accepted with no opt-in, like
+  `https://` and ssh sources.
 - A marketplace will be able to be disabled and kept.
 - New commands will disable and enable it; `market set`, which lola-go refuses,
   stays refused.
-- `install --hooks-once` will run install hooks once for all targets.
+- `install --hooks-once` will run a module's install hooks once for all targets,
+  with `LOLA_ASSISTANT=all`, and `all` will be a reserved target name. The trust
+  and consent ADR has the consent rules.
 - `.tar.bz2` and `.tar.xz` sources will be accepted.
 - A module holding only `AGENTS.md` will be accepted: when it is added to the
   cache, the file will become a rules file under `rules/`.
