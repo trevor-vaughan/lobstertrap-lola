@@ -332,8 +332,11 @@ These decided changes to the command line land before or with the code:
 - `install --hooks-once`, which the Python has, runs install hooks once for all
   assistants (decided; not yet in lola-go).
 - A marketplace can be disabled and kept (decided; not yet in lola-go).
-- Plain `http://` sources need an explicit opt-in (decided; not yet in
+- Plain `http://` and `git+http://` sources need an explicit opt-in, and each
+  use prints a warning that a config key can turn off (decided; not yet in
   lola-go).
+- `git+https://` and `git+ssh://` sources are accepted with no opt-in (decided;
+  not yet in lola-go).
 - `--pre-install` and `--post-install` scripts are shown and consented to,
   bound to their sha256 (decided; not yet in lola-go).
 

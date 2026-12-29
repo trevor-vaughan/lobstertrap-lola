@@ -95,6 +95,8 @@ places:
 | `lola search --market` | unknown flag; see below |
 | `lola market set` | refused |
 | `lola market add <name> <url>` | `lola market add <source> [<name>]` |
+| `lola market add` with `git+https://` or `git+ssh://` | refused today; accepted with no opt-in (decided; not yet in lola-go) |
+| `lola market add` with `git+http://` | refused today; accepted with an explicit opt-in (decided; not yet in lola-go) |
 | `lola market ls <name>` | refused; hints `lola market show <name>` |
 | `lola market update` (all) | refused; use `lola market update --all` |
 | `-a` on `install`, `uninstall`, `list` | unknown flag; use `-t` |
