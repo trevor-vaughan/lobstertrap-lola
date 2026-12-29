@@ -63,11 +63,19 @@ remote profiles, and the files a project commits.
   Lola's output. Not every output path uses it: see Known gaps.
 - A source URL with a password, an `http(s)` user name, a query or a fragment
   is refused. So are `git://`, `git+git://` and `git+ftp://`.
-- A plain `http://` source URL is refused, except to a loopback host. An
-  explicit opt-in will allow it for git sources, catalog files and
-  `git+http://` catalogs (decided; not yet in lola-go).
+- A plain `http://` source URL is refused, except to a loopback host. One
+  explicit opt-in will allow it, and `git+http://`, wherever a source can come
+  from: sources the user types, catalog URLs given to `market add`, sources
+  that catalog entries name, and remote profiles and their entries (decided;
+  not yet in lola-go). Each use will print a warning, which a config key can
+  turn off (decided; not yet in lola-go).
+- `git+https://` and `git+ssh://` URLs will be accepted with no opt-in, like
+  `https://` and ssh sources (decided; not yet in lola-go, which refuses every
+  `git+` form).
 - Sources that a remote profile or a catalog names have tighter rules:
-  - Only `https://` and ssh (including `user@host:path`) are accepted.
+  - Only `https://` and ssh (including `user@host:path`) are accepted today.
+    The opt-in and the two `git+` forms above will apply here too (decided; not
+    yet in lola-go).
   - `localhost` is refused, and so are loopback, link-local, unspecified,
     private, carrier-grade NAT and site-local IP addresses, and IPv4 addresses
     not written as four decimal numbers.
@@ -135,6 +143,8 @@ The user answers at a terminal, or passes `--trust=<kind>[,<kind>]`:
   frontmatter. Only `claude-code` installs runtime hooks.
 - A bare `--trust` means `entries,profiles`, or whichever of them the command
   takes: the kinds that make Lola run no code. Code consent is always named.
+- `lola profile update --trust` never trusts changed entries or profiles of the
+  current project unless a scope flag names that project.
 - Accepting an entry also accepts the MCP servers that its module lists.
 - `--trust` accepts `scripts`, `hooks` and `runtime-hooks` only if Lola has
   already printed that content in full to this user on this machine. A dry run
@@ -150,11 +160,29 @@ The user answers at a terminal, or passes `--trust=<kind>[,<kind>]`:
 
 ### 4. Consent to code is bound to its digest
 
-- A module's install hooks run after the user accepts them. The record is kept
-  per module name and covers each hook's event, path and script bytes. A
-  change to any of these asks again. Without consent, a pre-install hook stops
-  the install. A post-install hook is skipped with a warning and stays
-  pending, and `lola sync <module>` offers it again.
+- A module's install hooks run after the user accepts them. Today the record is
+  kept per module name and covers each hook's event, path and script bytes, so
+  one yes holds for every target, every project and both scopes until one of
+  those changes. Without consent, a pre-install hook stops the install. A
+  post-install hook is skipped with a warning and stays pending, and
+  `lola sync <module>` offers it again.
+- Install hook consent, with or without `--hooks-once`, will follow these rules
+  (decided; not yet in lola-go):
+  - it is bound to the script digest, the module's source, the mode (once for
+    all targets, or once per target), each target and an owner;
+  - the owner is the project directory for an entry a project commits, its
+    bundles and any remote profile they name included, and the user for user
+    scope, the user's own profiles and remote profiles the user accepted;
+  - a new target, changed script, different source or different mode asks again,
+    as does another project for an entry a project commits; removing targets
+    asks nothing, and a no stops the whole hook run;
+  - a yes never replaces an earlier one, so switching back to a profile does
+    not ask again, and none carries over between the two modes;
+  - the question shows the scripts in full, their targets, the scope and whether
+    they run once; a script Lola cannot show needs `--trust=hooks --unseen`;
+  - each hook is hashed again just before it runs, and a mismatch stops it;
+  - `--trust=hooks` covers only that run's modules and targets; for the user's
+    own entries the grant then holds wherever that profile is on.
 - A project's `pre_install` and `post_install` scripts also need consent. It
   is recorded per project and event and bound to the script's bytes; the
   script's path is not covered.
@@ -164,8 +192,9 @@ The user answers at a terminal, or passes `--trust=<kind>[,<kind>]`:
 - A script set in the user's own `config.yaml` runs without a question.
 - Runtime hooks are written into Claude Code's settings only under a consent
   bound to the rendered hooks and the module version.
-- `--hooks-once` will run install hooks once for all assistants (decided; not
-  yet in lola-go). How consent applies to such a hook is not yet designed.
+- `--hooks-once` will run a module's install hooks once for all targets, with
+  `LOLA_ASSISTANT=all`, and `all` will be a reserved target name (decided; not
+  yet in lola-go).
 - Lola runs a hook or script directly, adding no shell, in the module copy,
   with `LOLA_*` variables added to the user's environment and its output on
   the terminal. After 10 minutes it stops the hook's own process, but not
@@ -201,9 +230,9 @@ an MCP server in `bin/` or an install hook, gets no warning.
 
 ### Positive Consequences
 
-- A module's install hook does not start until the user has accepted hooks
-  with that module name and content. Once an accepted hook runs, what later
-  hooks in the same run contain is not checked again (see Known gaps).
+- Today a module's install hook does not start until the user has accepted
+  hooks with that module name and content. Once an accepted hook runs, what
+  later hooks in the same run contain is not checked again (see Known gaps).
 - In CI, `lola sync` fails on an unaccepted `project.yml` entry, pre-install
   hook or project pre-install script.
 - A refusal hints a command to review or accept what it refused.
@@ -220,9 +249,12 @@ an MCP server in `bin/` or an install hook, gets no warning.
   an uncovered entry names none, and a refusal for an unfetched entry cannot
   name the consent its hooks will need, so the next run can be refused again.
 - A script's digest does not cover other files that the script runs or reads.
-- A consent persists in the user's state directory. On a CI runner that keeps
-  that directory between jobs, one job's `--trust` covers later jobs with the
-  same content.
+- Hooks accepted from the user's own profile run without a further question in
+  any project where that profile is on, including a checkout the user does not
+  trust. The user as owner will keep this so (decided; not yet in lola-go).
+- Today a consent persists in the user's state directory. On a CI runner that
+  keeps that directory between jobs, one job's `--trust` covers later jobs
+  with the same content.
 - A fresh machine or CI job needs `--unseen`, or a dry run first, before
   `--trust` can accept code. `--unseen` accepts content nobody has read.
 - An internal `http://` server that the Python `lola` accepted does not work
@@ -281,13 +313,18 @@ What Lola does not protect against today:
 - `--json` carries script bodies and some paths without the sanitizing step.
 - No command withdraws a consent, and uninstalling a module keeps it, so a
   reinstall runs the same hook unasked.
-- An install hook consent is keyed by module name and content, not by source,
-  and covers every project and user scope.
+- The same module name and hook bytes from a different source run under the
+  first consent.
+- Install hook consent does not cover a module's helper files: after a
+  `lola profile update` that changes only a helper, hooks run unasked.
+- A `.lola/lock.json` planted in an unpacked project that is not a git work tree
+  can turn the user's profile on; `lola sync` then runs its accepted hooks
+  unasked.
 - A project script's consent still holds when `project.yml` points at another
   path with the same bytes.
 - Module hooks are not hashed again before they run. An accepted hook can
-  rewrite a later hook, or itself between two targets, and the new content
-  runs while the report shows the original sha256.
+  rewrite a later hook, or itself between two targets, and the new content runs
+  while the report shows the original sha256. Section 4 has the decided fix.
 - A process that a hook leaves in the background keeps running after the hook,
   the time limit and Lola itself have ended.
 - `consent.json`, the record of accepted code, is accepted through a symbolic
@@ -342,9 +379,13 @@ security audit, and macOS and Windows behavior was not tested.
 
 The parts of the Decision marked "decided; not yet in lola-go" land before or
 with the Go code. The form of the `http://` opt-in is not designed.
+Also not yet designed: whether a switch that brings in several modules asks one
+question, whether hook consent covers helper files, where the once mode is
+recorded, whether uninstall removes consent records, how a hook is told the list
+of targets, and whether `--pre-install` and `--post-install` scripts run once.
 
-Accepting this ADR accepts the Decision, not the Known gaps. Which gaps will be
-closed, and when, is not decided.
+Accepting this ADR accepts the Decision, not the Known gaps. Beyond the changes
+marked as decided, which gaps will be closed, and when, is not decided.
 
 The behavior described here was checked on Linux only. From reading the code,
 Lola on Windows refuses every hook and script, because it requires an
