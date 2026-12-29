@@ -123,22 +123,22 @@ pin:
 
 ### Sources accepted
 
-The table is what lola-go does today.
+The second and third columns are what lola-go does today.
 
-| Source                           | Named by a catalog entry                         | Marketplace source the user types      |
-|----------------------------------|--------------------------------------------------|----------------------------------------|
-| `https://`                       | Accepted, except the hosts listed below          | Accepted: git, archive or catalog file |
-| SSH (`ssh://`, `user@host:path`) | Skipped until the user allows the host name      | Accepted: git                          |
-| Relative path                    | `marketplace.json` only, inside the marketplace  | Accepted: folder                       |
-| Absolute path, `file://`         | Skipped                                          | Accepted: folder                       |
-| Plain `http://`                  | Skipped                                          | Refused, except on a loopback host     |
-| `git://`                         | Skipped                                          | Refused                                |
-| `git+https://`                   | Skipped                                          | Refused                                |
-| `git+ssh://`                     | Skipped                                          | Refused                                |
-| `git+http://`                    | Skipped                                          | Refused                                |
-| `git+git://`                     | Skipped                                          | Refused                                |
-| `git+ftp://`                     | Skipped                                          | Refused                                |
-| URL with a query or credentials  | Skipped                                          | Refused                                |
+| Source                           | Named by a catalog entry                         | Marketplace source the user types      | Decided; not yet in lola-go    |
+|----------------------------------|--------------------------------------------------|----------------------------------------|--------------------------------|
+| `https://`                       | Accepted, except the hosts listed below          | Accepted: git, archive or catalog file | No change                      |
+| SSH (`ssh://`, `user@host:path`) | Skipped until the user allows the host name      | Accepted: git                          | No change                      |
+| Relative path                    | `marketplace.json` only, inside the marketplace  | Accepted: folder                       | No change                      |
+| Absolute path, `file://`         | Skipped                                          | Accepted: folder                       | No change                      |
+| Plain `http://`                  | Skipped                                          | Refused, except on a loopback host     | Both accepted with the opt-in  |
+| `git://`                         | Skipped                                          | Refused                                | No change                      |
+| `git+https://`                   | Skipped                                          | Refused                                | Both accepted, like `https://` |
+| `git+ssh://`                     | Skipped                                          | Refused                                | Both accepted, like SSH        |
+| `git+http://`                    | Skipped                                          | Refused                                | Both accepted with the opt-in  |
+| `git+git://`                     | Skipped                                          | Refused                                | No change                      |
+| `git+ftp://`                     | Skipped                                          | Refused                                | No change                      |
+| URL with a query or credentials  | Skipped                                          | Refused                                | No change                      |
 
 - A catalog entry may not name `localhost`, an IP address that is loopback,
   link-local, unspecified, private, carrier-grade NAT or site-local, or an IPv4
@@ -149,12 +149,13 @@ The table is what lola-go does today.
   `lola market rm <name> --ssh-host <host>` revokes it. `localhost` and IP
   addresses are always skipped. An SSH user name is allowed, a password is not.
 
-An explicit opt-in will make lola accept plain `http://` in what the user types:
-git sources and catalog URLs, `git+http://` catalogs among them (decided; not
-yet in lola-go). Its form is not designed, and whether it reaches sources named
-by catalog entries is not decided. `git+https://` stays refused while
-`git+http://` would be accepted under the opt-in, which the design has to
-resolve.
+One explicit opt-in will make lola accept plain `http://` and `git+http://`
+wherever a source can come from: sources the user types, catalog URLs given to
+`market add`, sources named by catalog entries, and remote profiles and their
+entries (decided; not yet in lola-go). Each use will print a warning, which a
+config key can turn off (decided; not yet in lola-go). The form of the opt-in is
+not designed. `git+https://` and `git+ssh://` will be accepted with no opt-in,
+like `https://` and SSH sources (decided; not yet in lola-go).
 
 ### Installing an entry
 
@@ -235,8 +236,9 @@ How an installed entry moves:
 
 ### Negative Consequences
 
-- Entries that name absolute paths, `file://` URLs, plain `http://`, `git://`
-  or `git+` URLs, or SSH hosts the user has not allowed are skipped.
+- Entries that name absolute paths, `file://` or `git://` URLs, or SSH hosts the
+  user has not allowed are skipped. So, today, are plain `http://` and `git+`
+  URLs; Sources accepted says which of them will be accepted.
 - Off a terminal, a bare name no longer installs from a marketplace, as it did
   in the Python lola; the user names `@<marketplace>/<name>`.
 - The committed `project.yml` carries each marketplace's source, which can
@@ -254,7 +256,8 @@ How an installed entry moves:
   redirects are not followed.
 - `lola list` shows no marketplace version for an installed module.
 - Python users relearn some spellings: the operand order of `add`, no
-  `market set`, and the plain git URL with `--path` in place of a `git+` URL.
+  `market set`, and `--path` in place of a `git+` URL's `#file` fragment. Today
+  the `git+` prefix must be dropped too.
 - The shipped list of known marketplaces is a maintenance duty. Being listed
   is not an audit of the modules an entry points to.
 
@@ -299,7 +302,8 @@ How an installed entry moves:
   marketplaces once, under their names where lola can use them, lists the ones
   it cannot register, and translates their `git+` URLs.
 - The behaviour marked "decided; not yet in lola-go" (disabling a marketplace,
-  and the opt-in for plain `http://`) was decided for the contribution. These
+  the opt-in for plain `http://`, and accepting `git+https://` and
+  `git+ssh://`) was decided for the contribution. These
   changes are to be made in lola-go before the code that implements this ADR
   is contributed. Their command and setting names are not designed yet.
 
