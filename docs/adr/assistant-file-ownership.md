@@ -51,8 +51,8 @@ stops the command unless the user passes `--force`.**
 In lola-go today this does not hold in every case: identical content the user
 wrote first is recorded and later removed as if Lola wrote it, and a symbolic
 link can lead a write to a file Lola otherwise leaves alone. Such exceptions are
-listed under Known gaps. Behaviour marked "(decided; not yet in lola-go)" is not
-in the code today.
+listed under Negative Consequences. Behaviour marked "(decided; not yet in
+lola-go)" is not in the code today.
 
 ### 1. Ownership
 
@@ -66,6 +66,7 @@ What happens at a destination depends on what is there:
 | nothing | writes it and records it |
 | different content Lola did not write | conflict: changes nothing; `--force` overwrites it |
 | a file or MCP server identical to what Lola would write | adopts it: records it without rewriting it |
+| an identical file Lola did not write, outside the target's root | conflict (decided; not yet in lola-go, which adopts it) |
 | an identical hook group | conflict; `--force` adopts it |
 | a file or MCP server Lola wrote and the user then edited | conflict; `--force` overwrites or deletes it |
 | a hook group Lola wrote and the user then edited | no conflict: reports the group as missing and leaves the edited one |
@@ -141,8 +142,9 @@ content, except for modules from one of the user's own profiles, or from a
 remote profile turned on directly (one that a project's bundle names is
 reviewed with the bundle); for a changed server, that question does show `env`.
 
-How long consent lasts, and that it survives uninstall, is specified in the
-trust and consent ADR, proposed separately.
+The trust and consent ADR, proposed separately, states how long consent lasts.
+Today it survives uninstall; whether uninstall will remove it is not yet
+designed.
 
 Only the `claude-code` target installs hooks and inline MCP servers. Where they
 are written decides who else gets them:
@@ -169,18 +171,28 @@ yet in lola-go):
 - Lola shows the redirection in default output, as
   `path (via symlink → /resolved/path)`. Today it appears only with `-v`,
   `--plain` or `--json`.
-- Lola does not adopt a file there that it did not write. Today it does.
+- A file there that Lola did not write is a conflict, even when it is identical
+  to what Lola would write. Today Lola adopts an identical one.
 - Uninstall does not delete a file there that Lola did not write. Today it
   deletes one it adopted.
 
-**Links that stay inside the root.** The limits above do not cover these, and
-no decision has been taken on them. For example, a repository can commit the
-link `.claude/commands/a.md -> ../../CLAUDE.md`. Installing a module that has a
+**Links that stay inside the root.** The limits above do not cover these: Lola
+writes through them, and what follows from that is accepted, for a link
+committed to a repository too. For example, a repository can commit the link
+`.claude/commands/a.md -> ../../CLAUDE.md`. Installing a module that has a
 command `a` then does this:
 
 - If `CLAUDE.md` does not exist, a plain `install` creates it with the
   command's content.
 - If it exists, `install` reports a conflict, and `--force` overwrites it.
+
+Two defects with such links will be fixed:
+
+- With `--force`, the trash will hold the content that was overwritten or
+  deleted through the link, and the output will not say it is there when it is
+  not (decided; not yet in lola-go).
+- Uninstall will not delete a file that it reached through the link and Lola did
+  not write (decided; not yet in lola-go). Today it deletes one it adopted.
 
 **Uninstall and links.** Uninstall deletes the file Lola wrote through a link.
 If the destination itself was a link to that file, the link is removed too,
@@ -207,8 +219,9 @@ the root, with its current hash, is believed, and that file is deleted.
 
 - `--force` on `install`, `sync`, `update` or `uninstall` copies a file that
   was edited or that Lola did not write. For an entry in a shared settings
-  file, it copies the whole file. If the destination is itself a link to a
-  file inside the root, only the link is copied and the content is lost.
+  file, it copies the whole file. Today, if the destination is itself a link to
+  a file inside the root, only the link is copied and the content is lost
+  (section 4 has the decided fix).
 - `lola tidy`, `lola migrate` and `lola profile rm` (which deletes a profile, a
   named list of modules) move what they take out of place.
 
@@ -273,6 +286,11 @@ definitions are identical.
 ### Negative Consequences
 
 - Some removals happen without a removal question (section 5).
+- A link inside the root, one committed to a repository included, can make
+  `install` create `CLAUDE.md`, or any other file in the root, and make
+  `--force` overwrite it (section 4). This is accepted.
+- An ignored `settings.local.json` that links to a committed `settings.json`
+  gets hooks written into the committed file. This is accepted.
 - Breaking change for module authors: `AGENTS.md` beside other content is no
   longer delivered. They must move it to `rules/`.
 - Upgrading from the Python CLI leaves its blocks in the instruction files, and
@@ -294,12 +312,9 @@ definitions are identical.
 
 Files Lola writes or deletes against the intent of this ADR:
 
-- A link inside the root can make `install` create `CLAUDE.md`, or any other
-  file in the root, and make `--force` overwrite it (section 4).
-- `--force` through such a link saves only the link to the trash, not the
-  content it overwrites or deletes.
-- An ignored `settings.local.json` that links to a committed `settings.json`
-  gets hooks written into the committed file.
+- `--force` through a link inside the root saves only the link to the trash, not
+  the content it overwrites or deletes, although the output says the content is
+  there. Section 4 has the decided fix.
 - A link in a checked-out repository can lead writes to any place the user can
   write, not only the home directory. There Lola creates files, edits shared
   settings files, adopts and later deletes identical files, and with `--force`
@@ -307,7 +322,8 @@ Files Lola writes or deletes against the intent of this ADR:
   `--dry-run`; `-v`, `--plain` and `--json` do.
 - Uninstall removes files and MCP servers the user wrote before Lola adopted
   them, directories the user created that become empty, and a user's link to a
-  file Lola wrote.
+  file Lola wrote. Section 4 has the decided fix for files reached through a
+  link.
 - A hook group the user edited is left behind on uninstall and keeps running.
 - An untracked `lock.json` that has been altered can make Lola delete any file
   inside the root. At user scope the root is usually the home directory.
@@ -392,13 +408,14 @@ not yet in lola-go)". Those changes land before or with the code when lola-go is
 contributed to this repository:
 
 - the three limits on links that lead outside the target's root;
+- the two fixes for links that stay inside it;
 - consent for `--pre-install` and `--post-install` scripts, asked once and
   bound to the script's sha256;
 - conversion of an `AGENTS.md`-only module when it is added.
 
-No decision has been taken on two points, so this ADR records only what lola-go
-does today: links that stay inside the root, and frontmatter hooks and inline
-MCP servers in files a project may commit.
+No decision has been taken on one point, so this ADR records only what lola-go
+does today: frontmatter hooks and inline MCP servers in files a project may
+commit.
 
 Existing Python installations are imported once with `lola migrate`.
 
