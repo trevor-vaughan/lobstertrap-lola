@@ -200,13 +200,21 @@ left free to settle first. A future ADR may reintroduce these extension kinds.
 - Copilot also receives a map-form `tools`, such as `{Read: true, Bash: false}`,
   as written in `.github/agents/`, with no finding. How Copilot interprets it
   was not verified.
-- Claude Code receives a map-form `tools` as written too, with no finding.
-  Converting it is decided; not yet in lola-go.
+- Claude Code receives a map-form `tools` as written too, with no finding. lola
+  will convert a `tools` map or list written for another assistant to the form
+  Claude Code reads (decided; not yet in lola-go).
+  An allowed-tool entry that cannot be translated will be removed, with a
+  warning naming it (decided; not yet in lola-go). If a deny entry
+  (`disallowedTools`, or a `false` in a map-form `tools`) cannot be translated,
+  the agent will be skipped with a finding, and `--force` will install it with
+  that entry dropped (decided; not yet in lola-go).
 - For Claude Code, a command's `allowed-tools` pre-approves those tools. lola
   warns but does not ask.
 - `--force` applies to every skip it can override in that run, and also
   replaces files lola did not write or that were edited by hand (the old copies
-  go to lola's trash).
+  go to lola's trash, but today, if the destination is a link to a file inside
+  the target's root, only the link does and the content is lost; see the
+  `assistant-file-ownership` ADR).
 - `--force` is not remembered. The next `sync` or `update` without it removes
   whatever it forced in.
 - Install hooks (scripts a module runs at install time) still run as ordinary
