@@ -1,0 +1,25 @@
+docs/adr/extension-architecture.md
+  s_869be6e098dc67::t_c696610c9735ef 3,5,9-11
+docs/adr/extension-sandboxing.md
+  s_869be6e098dc67::t_c3c1af1ba3ec2d 3,5,9-12
+docs/adr/target-specs.md
+  s_869be6e098dc67::t_b52973c096ec33 1-202,205-281
+docs/dev-guide/design/extension-sandboxing.md
+  s_869be6e098dc67::t_cfaaf763038175 3-6
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "3bcbf65ce30d8d6de8b967b7742a26acccdfb0ac",
+  "prompts": {},
+  "sessions": {
+    "s_869be6e098dc67": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c49d7495-0945-4ba0-b467-b4e6c045e04f",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
