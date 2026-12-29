@@ -176,12 +176,17 @@ of every module it lists, and asks before keeping it. Off a terminal it needs
     allowed).
 
   Host names are not resolved for this check.
+
+  The explicit opt-in for plain `http://` will cover the source and its entries,
+  `git+http://` included, with a warning at each use that a config key can turn
+  off (decided; not yet in lola-go). `git+https://` and `git+ssh://` will be
+  accepted with no opt-in (decided; not yet in lola-go).
 - When you turn it on, directly or in a bundle of yours, lola does not ask you
   to trust its entries again. When a project's bundle names it, the project
   reviews its entries with that bundle.
 - Accepting it approves the MCP servers in its modules: commands the assistant
   will launch, written into its configuration with no further question. Hooks
-  are still asked about separately.
+  are still asked about separately, unless you already accepted them.
 - A remote profile is read-only and cannot be a bundle. Its entries take no
   `only:`, `skip:`, `market:` or `components:` key. A local profile with the
   same name shadows it.
@@ -246,7 +251,16 @@ only a lower layer has the module; `--profile <name>` picks another.
 - A project's bundle can depend on your machine: a bare name the project lacks
   means the remote profile you have kept.
 - Turning a profile off removes files. lola asks first, but `--force` also
-  removes files you edited (they go to lola's trash).
+  removes files you edited (they go to lola's trash, but today, if the
+  destination is a link to a file inside the target's root, only the link does
+  and the content is lost; see the `assistant-file-ownership` ADR).
+- Install hooks you accepted from your own profile run without a further
+  question in any project where that profile is on, including a checkout you do
+  not trust. Consent is kept per module name and hook content today; it will be
+  bound to the script digest, source, mode, each target and an owner, who is
+  you for your own profiles and remote ones you accepted, and the project for
+  a remote profile its bundle names; switching back to a profile will not ask
+  again (decided; not yet in lola-go; see the `trust-and-consent` ADR).
 - Groups published by a marketplace and dependencies between modules are not
   provided, so #28 is only partly met.
 
