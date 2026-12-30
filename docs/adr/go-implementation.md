@@ -2,7 +2,7 @@
 
 **Status**: Proposed
 **Date**: 2026-12-28
-**Last Updated**: 2026-12-28
+**Last Updated**: 2026-12-30
 **Authors**: Trevor Vaughan
 **Reviewers**:
 
@@ -37,8 +37,8 @@ Terms used below:
 
 ## Decision
 
-**The existing Go implementation replaces the Python one, and Python is removed
-once the pull requests that contribute it have landed.** It is a new command
+**The existing Go implementation replaces the Python one on `main`, and the
+Python lola is frozen, not deleted.** The Go CLI is a new command
 line with new state locations: compatibility with the Python CLI is not a
 goal, and `lola migrate` moves a user's installed modules over once.
 
@@ -116,8 +116,19 @@ Viper, pterm, gin and go-git, which the Go Migration ADR named, are not used.
   per-user directories, such as `~/.config` and `~/.local/share`), and project
   state in the project's `.lola/`. This replaces the milestone's premise of the
   same `~/.lola/` layout.
-- The Python lola will get a final PyPI release with a deprecation notice that
-  points to the Go binary.
+- The Python lola is frozen. Every valid open pull request against it is merged
+  or explicitly closed. The resulting version is released to PyPI and stays
+  there, so its users can keep it. That release prints a deprecation warning:
+  the project is moving to the Go implementation, and the two differ.
+- After that release the Python lola gets critical fixes only, on a maintenance
+  branch cut from it. `main` carries the Go implementation.
+- A porting guide takes a Python user through every command and flag: where it
+  is in the Go CLI, what it is called now, and what behaves differently or is
+  gone. It lands with the first Go code, not after the port is done.
+- The Python documentation stays published beside the Go documentation as its
+  own version, under a banner that says it is unmaintained and links to the
+  current version. `mike`, which mkdocs-material supports, publishes the
+  versions.
 - Tagging the last Python release (`v0.x-python-final` in the Go Migration ADR)
   is left to the maintainers when the final PyPI release is cut.
 
@@ -143,11 +154,13 @@ bullets here are not the full list of changes.
   catalog's `http://`, `git://` and local entries are skipped. An explicit
   opt-in will allow the `http://` ones (decided; not yet in lola-go).
 
-### Out of scope
+### Not in this implementation
 
-Sigstore signature verification, OCI registries as module sources (the planned
-`skillimage` library), and a `lola serve` HTTP server are not part of this
-implementation. Taking one up later needs its own decision.
+OCI registries as module sources, through the `skillimage` library, and the
+signature and provenance verification of OCI modules are the direction the
+[OCI format ADR](oci-format.md) sets. They are future work: this
+implementation does not have them yet. A `lola serve` HTTP server is absent
+too; taking it up needs its own decision.
 
 ## Rationale
 
@@ -165,13 +178,17 @@ implementation. Taking one up later needs its own decision.
 
 ### Positive Consequences
 
-- Users download one binary. Only git sources require another program, `git`.
+- Users download one binary. It needs `git` for git sources, and for a folder
+  source inside a git repository, where git says which files are ignored.
+  Without git there, lola skips only a fixed list of names and copies the rest.
 - `lola migrate` moves Python users over, and replaced files can be restored
   from the trash, except as the assistant file ownership ADR notes for links.
 
 ### Negative Consequences
 
 - Scripts and habits built on the Python command line need updating.
+- Maintainers carry a Python maintenance branch and publish a second
+  documentation version.
 - Nothing outside this repository can extend or embed lola, or import it as a
   Go library, until a later ADR defines a public interface.
 - Releases carry no SBOM and no Homebrew or Scoop packages, which the Go
@@ -224,15 +241,20 @@ implementation. Taking one up later needs its own decision.
 ## Implementation Notes
 
 - Code lands as a series of reviewable pull requests, each building and passing
-  its tests. Python and its CI stay until the last one removes them.
+  its tests. Python and its CI stay on `main` until the last one removes them,
+  after the maintenance branch exists.
 - Behaviour described as not yet in lola-go lands test first, before or with
   the affected code.
 - The xz library is chosen, vetted and approved before it is added.
-- Publishing the final PyPI release is a maintainer action.
+- Concluding the open Python pull requests, publishing the final PyPI release
+  and cutting the maintenance branch are maintainer actions.
+- Publishing two documentation versions needs a change to the docs workflow.
 
 ## References
 
 - [Go Migration ADR](go-migration.md), deprecated by this one
+- [OCI Format ADR](oci-format.md), which decides OCI sources; they are not
+  implemented yet
 - [Issue #216](https://github.com/LobsterTrap/lola/issues/216), releases with
   GoReleaser: this ADR uses `scripts/dist` instead
 - [Issue #198](https://github.com/LobsterTrap/lola/issues/198), end-to-end

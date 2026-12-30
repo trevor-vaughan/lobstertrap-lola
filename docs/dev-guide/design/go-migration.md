@@ -1,7 +1,7 @@
 # Go Migration — Implementation Design
 
-This design was written for the deprecated Go Migration ADR. See
-[ADR: Go Implementation](../../adr/go-implementation.md), which replaces it.
+> **Deprecated**: This designs a deprecated ADR. Replaced by
+> [Go Implementation](../../adr/go-implementation.md).
 
 !!! note "Goal"
     The primary goal of this migration is **full 1:1 parity with the current Python CLI**.
