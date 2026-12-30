@@ -2,7 +2,7 @@
 
 **Status**: Proposed
 **Date**: 2026-08-25
-**Last Updated**: 2026-12-28
+**Last Updated**: 2026-12-30
 **Authors**: trevor-vaughan
 **Reviewers**:
 
@@ -14,7 +14,10 @@
 ## Context
 
 The context below describes the Python CLI. The decision describes the Go CLI
-that replaces it; `lola help --all` prints its whole command tree.
+that replaces it on `main`; `lola help --all` prints its whole command tree.
+That CLI is lola-go, the existing implementation the Go implementation ADR
+proposes to contribute. It is not the Go scaffold now under `cmd/` and
+`internal/` in this repository, which implements none of this.
 
 Lola's users arrive from other package managers and type what those managers
 taught them. Issue #137 asks for `list` and `remove` alongside `ls` and `rm`.
@@ -322,8 +325,9 @@ command is an error that hints where to look, never a silent listing.
 
 ## Implementation Notes
 
-The Go CLI implements this decision. A test pins the published alias table, so
-adding or changing an alias is a deliberate edit.
+lola-go implements this decision; the scaffold in this repository does not. In
+lola-go a test pins the published alias table, so adding or changing an alias
+is a deliberate edit.
 
 These decided changes to the command line land before or with the code:
 

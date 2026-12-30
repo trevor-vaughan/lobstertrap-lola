@@ -10,8 +10,10 @@ Implementation detail for
 the rule; this document owns the command tree, the alias table and the two
 Cobra gaps closed by hand.
 
-It describes the Go CLI, built on Cobra. The Python CLI is built on Click and
-is not changed by this document.
+It describes lola-go, the existing Go implementation the Go implementation ADR
+proposes to contribute, built on Cobra. The Go scaffold now in this repository
+implements none of it. The Python CLI is built on Click and is not changed by
+this document.
 
 The support figures quoted here were produced by running each verb with `--help`
 against dnf 4.20.0, npm 11.9.0, pip 23.3.2, cargo 1.96.1 and gem 3.6.9, the

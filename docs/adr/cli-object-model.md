@@ -2,7 +2,7 @@
 
 **Status**: Proposed
 **Date**: 2026-08-26
-**Last Updated**: 2026-12-28
+**Last Updated**: 2026-12-30
 **Authors**: trevor-vaughan
 **Reviewers**:
 
@@ -14,7 +14,10 @@
 ## Context
 
 The context below describes the Python CLI. The decision describes the Go CLI
-that replaces it.
+that replaces it on `main`. That CLI is lola-go, the existing implementation
+the Go implementation ADR proposes to contribute. It is not the Go scaffold
+now under `cmd/` and `internal/` in this repository, which implements none of
+this.
 
 Readers of `dev-guide/architecture.md` cannot work out why some operations
 live under `lola mod` and some live at the top level. The reflex is to reach
@@ -329,7 +332,8 @@ noun-first group under §1 and may not claim a built-in name or alias.
 
 ## Implementation Notes
 
-The Go CLI implements this decision. These follow-ups are not part of it yet:
+lola-go implements this decision; the scaffold in this repository does not.
+These follow-ups are not part of lola-go yet:
 
 - A marketplace can be disabled and kept, under the Go CLI's own verbs
   (decided; not yet in lola-go). `lola market set` stays refused.
@@ -338,8 +342,9 @@ The Go CLI implements this decision. These follow-ups are not part of it yet:
 
 These land before or with the code.
 
-The user documentation (`architecture.md`, `what-is-lola.md`,
-`cli-reference/`) moves to `cache` when the Go code replaces the Python code.
+The Go version of the user documentation (`architecture.md`,
+`what-is-lola.md`, `cli-reference/`) uses `cache`. The Python version keeps
+`mod` and stays published.
 
 The verb tables in Context were produced on CentOS Stream 10 with dnf 4.20.0,
 npm 11.9.0, pip 23.3.2, podman 6.1.0 and gh 2.97.0.
