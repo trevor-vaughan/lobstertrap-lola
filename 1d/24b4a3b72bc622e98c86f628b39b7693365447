@@ -1,0 +1,21 @@
+docs/adr/go-implementation.md
+  s_869be6e098dc67::t_d578ed98e4da54 5,40-41,119-131,157,159-162,180-182,189-190,243-244,248-250
+docs/dev-guide/design/go-migration.md
+  s_869be6e098dc67::t_c4728ab5b8d6e7 3-4
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "1d24b4a3b72bc622e98c86f628b39b7693365447",
+  "prompts": {},
+  "sessions": {
+    "s_869be6e098dc67": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c49d7495-0945-4ba0-b467-b4e6c045e04f",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
