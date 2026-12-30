@@ -2,7 +2,7 @@
 
 **Status**: Accepted
 **Date**: 2026-08-12
-**Last Updated**: 2026-12-28
+**Last Updated**: 2026-12-30
 **Authors**: Igor Brandao
 **Reviewers**: @SecKatie
 
@@ -36,7 +36,7 @@ before implementation begins.
 New CLI commands and features require e2e tests. Go CLI commands
 require Venom suites under `e2e/<suite>/`, run in containers;
 Python code stays under the existing behave suite in
-`e2e/features/` until the Python is removed. Existing coverage gap
+`e2e/features/`. Existing coverage gap
 is acknowledged and tracked as a follow-on task.
 
 ## Bootstrap Exception

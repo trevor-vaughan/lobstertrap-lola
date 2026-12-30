@@ -147,7 +147,7 @@ e2e/<suite>/                  # Venom suites (Go CLI), in containers
 - Code coverage >80% for changed source files
 - No new type errors introduced
 - New CLI commands have an E2E suite added or extended: Venom for
-  Go; Python code stays under the behave suite until it is removed
+  Go; Python code stays under the behave suite
 - Updated AGENTS.md if dev workflow changes
 
 ## Complexity Budget

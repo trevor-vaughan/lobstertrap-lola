@@ -18,7 +18,7 @@ context: |
     the standard testing package)
   - >80% test coverage on changed source files
   - New Go CLI commands require a Venom E2E suite (e2e/<suite>/);
-    Python code stays under behave (e2e/features/) until removed
+    Python code stays under behave (e2e/features/)
   - Commit subjects: max 50 chars (tpope 50/72 rule)
 
 rules:

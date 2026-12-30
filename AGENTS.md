@@ -18,8 +18,7 @@ OpenCode, and more.
   targets and subprocess helpers may use the standard `testing`
   package
 - New Go CLI commands require a Venom E2E suite in `e2e/<suite>/`;
-  Python code stays under the behave suite in `e2e/features/` until
-  the Python is removed
+  Python code stays under the behave suite in `e2e/features/`
 - Use `uv` for Python deps, standard Go toolchain for Go code
 - Never commit secrets, API keys, or internal hostnames
 
