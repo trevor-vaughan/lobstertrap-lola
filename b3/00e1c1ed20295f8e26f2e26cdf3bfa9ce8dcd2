@@ -1,0 +1,25 @@
+.specify/memory/constitution.md
+  s_869be6e098dc67::t_cc315836085ff4 150-151
+AGENTS.md
+  s_869be6e098dc67::t_298bbcf2d48d56 21-22
+docs/adr/spec-driven-development.md
+  s_869be6e098dc67::t_57e5be11179998 39
+openspec/config.yaml
+  s_869be6e098dc67::t_8c25ab2ce46f3a 21
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "b300e1c1ed20295f8e26f2e26cdf3bfa9ce8dcd2",
+  "prompts": {},
+  "sessions": {
+    "s_869be6e098dc67": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c49d7495-0945-4ba0-b467-b4e6c045e04f",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
