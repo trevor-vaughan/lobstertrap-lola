@@ -2,7 +2,7 @@
 
 **Status**: Proposed
 **Date**: 2026-12-28
-**Last Updated**: 2026-12-28
+**Last Updated**: 2026-12-30
 **Authors**: Trevor Vaughan
 **Reviewers**:
 
@@ -15,9 +15,9 @@ maintained by hand, often checked into git, and loaded on every turn. Issue
 #158 reports the volume of material added. Issue #148 reports a tracked
 `AGENTS.md` that changes whenever a module does.
 
-The Go rewrite of Lola (lola-go), which will replace the Python code, delivers
-module content without adding it to those files. This ADR records what it does
-and where that falls short.
+The Go rewrite of Lola (lola-go), which will replace the Python code on `main`,
+delivers module content without adding it to those files. This ADR records what
+it does and where that falls short.
 
 - A **target** is Lola's integration with one assistant, selected with `-t`.
   The target's **root** is the project, or at user scope the directory the
